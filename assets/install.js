@@ -7,7 +7,12 @@ const bundledUrl = link.getAttribute('href');
 
 if (location.protocol === 'https:') {
   const scriptUrl = new URL('b.js', location.href).href;
-  const hostedUrl = `javascript:window[Symbol.for('ua-shutdowns-bookmarklet')]?.()??document.head.append(Object.assign(document.createElement('script'),{src:${JSON.stringify(scriptUrl)},referrerPolicy:'no-referrer',onerror:()=>alert('UA Shutdowns: offline')}))`;
+  const hostedUrl = [
+    "javascript:window[Symbol.for('ua-shutdowns-bookmarklet')]?.()??",
+    `fetch(${JSON.stringify(scriptUrl)},{referrerPolicy:'no-referrer',cache:'no-cache'})`,
+    ".then(r=>r.ok?r.text():Promise.reject()).then(s=>Function(s)())",
+    ".catch(()=>alert('UA Shutdowns: offline'))"
+  ].join('');
   offline.closest('p').hidden = false;
   const updateLink = () => {
     link.href = offline.checked ? bundledUrl : hostedUrl;

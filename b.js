@@ -1,4 +1,3 @@
-document.currentScript?.remove();
 void (function start() {
 'use strict';
 if (!document.body) { document.addEventListener('DOMContentLoaded', start, { once: true }); return; }

@@ -28,7 +28,7 @@ const url = 'javascript:' + encodeURIComponent(source);
 const page = template.replace('__BOOKMARKLET_URL__', url);
 const outputs = [
   [file('../index.html'), page],
-  [file('../b.js'), "document.currentScript?.remove();\n" + source + ';\n']
+  [file('../b.js'), source + ';\n']
 ];
 if (process.argv.includes('--check')) {
   for (const [output, contents] of outputs) {
