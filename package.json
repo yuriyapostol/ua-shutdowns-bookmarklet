@@ -1,0 +1,9 @@
+{
+  "name": "ua-shutdowns-bookmarklet",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs --check && node --test"
+  }
+}
