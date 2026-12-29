@@ -1,4 +1,6 @@
-// Adapted from UA Shutdowns (MIT).
+// Schedule and queue functions from UA Shutdowns 7c9c49b (MIT).
+'use strict';
+
 const DtekSchedule = (() => {
   function pageStatus(root) {
     // The notice remains on the page after the visitor dismisses the modal.
@@ -77,14 +79,33 @@ const DtekSchedule = (() => {
     return { date, lines };
   }
 
-  function tomorrow(date) {
+  function validDate(value) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) return false;
+    const date = new Date(value + 'T00:00:00Z');
+    return Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === value;
+  }
+
+  function shiftDate(date, offset) {
+    if (!validDate(date)) return null;
     const day = new Date(date + 'T12:00:00Z');
-    day.setUTCDate(day.getUTCDate() + 1);
-    return day.toISOString().slice(0, 10);
+    day.setUTCDate(day.getUTCDate() + offset);
+    const next = day.toISOString().slice(0, 10);
+    return validDate(next) ? next : null;
   }
 
   function format(minutes) {
     return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
   }
-  return { pageStatus, dateKey, tomorrow, read, format };
+
+  return { pageStatus, dateKey, shiftDate, intervals, read, format };
 })();
+
+function queueFromRaw(raw) {
+  const groups = raw.split(',').map(value => value.trim().match(/^(?:GPV)?(\d+(?:\.\d+)?)$/)?.[1]);
+  return groups.length && groups.every(Boolean) ? [...new Set(groups)].join(', ') : '';
+}
+
+function hasCurrentOutageResult(root) {
+  const message = root.querySelector('#showCurOutage.active > p');
+  return Boolean(message?.getClientRects().length);
+}

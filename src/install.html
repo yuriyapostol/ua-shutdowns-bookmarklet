@@ -19,7 +19,7 @@
     :focus-visible { outline: 2px solid #0068a6; outline-offset: 2px; }
     details { font-size: 14px; color: #5a636b; }
     summary { cursor: pointer; }
-    input { width: 100%; padding: 8px 10px; border: 1px solid #cfcfcf; border-radius: 10px; color: #001018; font: 14px/1.4 monospace; }
+    #bookmarklet-url { width: 100%; padding: 8px 10px; border: 1px solid #cfcfcf; border-radius: 10px; color: #001018; font: 14px/1.4 monospace; }
     @media (max-width: 440px) { body, main { padding: 16px; } }
   </style>
   <script defer src="assets/install.js"></script>
@@ -37,6 +37,7 @@
       <li>
         Перетягніть посилання на панель закладок браузера.<br>
         <a class="bookmarklet" id="bookmarklet" draggable="true" href="__BOOKMARKLET_URL__">Графік ДТЕК</a>
+        <p hidden><label><input id="bookmarklet-offline" type="checkbox"> Автономна закладка</label></p>
       </li>
       <li>Відкрийте сайт ДТЕК і виберіть будинок у формі графіків.</li>
       <li>Коли сайт покаже графік, натисніть закладку «Графік ДТЕК».</li>

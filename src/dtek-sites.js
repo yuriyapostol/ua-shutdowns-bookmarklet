@@ -1,4 +1,5 @@
-// Adapted from UA Shutdowns (MIT).
+'use strict';
+
 const DtekSites = (() => {
   const regions = [
     { id: 'kem', name: 'Київ', operator: 'Київські електромережі', city: 'Київ' },

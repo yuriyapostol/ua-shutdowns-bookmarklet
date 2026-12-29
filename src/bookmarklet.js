@@ -58,8 +58,7 @@ function addressOnPage() {
   if (!locality || !street || !house || inputs.some(input =>
     input?.closest('.discon-input-wrapper.open, .discon-input-wrapper.preloader-spinner'))) return null;
   const raw = inputs[2].getAttribute('data-key-group') || '';
-  const groups = raw.split(',').map(value => value.trim().match(/^(?:GPV)?(\d+(?:\.\d+)?)$/)?.[1]);
-  const queue = groups.every(Boolean) ? [...new Set(groups)].join(', ') : '';
+  const queue = queueFromRaw(raw);
   return { locality, street, house, queue, key: JSON.stringify([locality, street, house]) };
 }
 
@@ -94,6 +93,9 @@ function readPage() {
   }
   if (result) lastSeenResult = result;
   if (!address) return { message: 'Виберіть адресу й будинок зі списків на сайті ДТЕК.' };
+  if (!result && hasCurrentOutageResult(document)) {
+    return { message: 'ДТЕК показує поточний стан електропостачання. Графік для вибраного будинку недоступний.' };
+  }
   if (!result || (waitingForAddress && pendingResult && sameResult(pendingResult, result))) {
     return { message: 'Дочекайтеся, поки ДТЕК покаже графік для вибраного будинку.' };
   }
@@ -137,7 +139,7 @@ function render() {
   dates.hidden = false;
   days.forEach((button, index) => button.setAttribute('aria-pressed', String(index === selectedDay)));
   const today = DtekSchedule.dateKey();
-  const date = selectedDay ? DtekSchedule.tomorrow(today) : today;
+  const date = selectedDay ? DtekSchedule.shiftDate(today, 1) : today;
   const label = dayLabel.format(new Date(date + 'T12:00:00Z'));
   const street = address.street + ', ' + address.house;
   const card = element('div', content, { className: 'card' });
@@ -187,7 +189,7 @@ function scheduleRender() {
 }
 
 if (isSchedulePage) {
-  const relevant = '#discon-fact, .discon-input-wrapper, #city, #street, #house_num, .m-attention__text';
+  const relevant = '#discon-fact, #showCurOutage, .discon-input-wrapper, #city, #street, #house_num, .m-attention__text';
   const matchesPage = node => node.nodeType === Node.ELEMENT_NODE &&
     (node.matches(relevant) || node.querySelector(relevant));
   const observer = new MutationObserver(records => {
@@ -249,6 +251,7 @@ globalThis[instanceKey] = () => {
   }
   render();
   close.focus({ preventScroll: true });
+  return true;
 };
 
 if (host.showPopover) host.setAttribute('popover', 'manual');

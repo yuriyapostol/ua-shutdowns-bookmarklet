@@ -26,12 +26,17 @@ new Script(source, { filename: 'bookmarklet.js' });
 
 const url = 'javascript:' + encodeURIComponent(source);
 const page = template.replace('__BOOKMARKLET_URL__', url);
-const output = file('../index.html');
+const outputs = [
+  [file('../index.html'), page],
+  [file('../b.js'), "document.currentScript?.remove();\n" + source + ';\n']
+];
 if (process.argv.includes('--check')) {
-  if (await readFile(output, 'utf8').catch(() => '') !== page) {
-    console.error('index.html застарів. Запустіть npm run build.');
-    process.exitCode = 1;
+  for (const [output, contents] of outputs) {
+    if (await readFile(output, 'utf8').catch(() => '') !== contents) {
+      console.error(`${output.pathname.split('/').pop()} застарів. Запустіть npm run build.`);
+      process.exitCode = 1;
+    }
   }
 } else {
-  await writeFile(output, page);
+  await Promise.all(outputs.map(([output, contents]) => writeFile(output, contents)));
 }
